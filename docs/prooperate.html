@@ -97,6 +97,10 @@
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-level="2"><a href="#productsubtype" class="nav-link">productSubType</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
               </ul>
             </li>
             
@@ -137,6 +141,18 @@
               </ul>
             </li>
             <li class="nav-item" data-level="2"><a href="#getnetworkstat" class="nav-link">getNetworkStat()</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#startnetworkdetailslistenparam" class="nav-link">startNetworkDetailsListen(param)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#stopnetworkdetailslisten" class="nav-link">stopNetworkDetailsListen()</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#getnetworkdetails" class="nav-link">getNetworkDetails()</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -269,6 +285,7 @@
 </li>
 <li><a href="#members">Members</a><ul>
 <li><a href="#producttype">productType</a></li>
+<li><a href="#productsubtype">productSubType</a></li>
 </ul>
 </li>
 <li><a href="#methods_-_nfc">Methods - NFC関連</a><ul>
@@ -285,6 +302,9 @@
 <li><a href="#starteventlistenparam">startEventListen(param)</a></li>
 <li><a href="#stopeventlisten">stopEventListen()</a></li>
 <li><a href="#getnetworkstat">getNetworkStat()</a></li>
+<li><a href="#startnetworkdetailslistenparam">startNetworkDetailsListen(param)</a></li>
+<li><a href="#stopnetworkdetailslisten">stopNetworkDetailsListen()</a></li>
+<li><a href="#getnetworkdetails">getNetworkDetails()</a></li>
 </ul>
 </li>
 <li><a href="#methods_-_1">Methods - キーパッド関連</a><ul>
@@ -330,9 +350,86 @@ op.startCommunication(...);
 </code></pre>
 <h1 id="members">Members<a class="headerlink" href="#members" title="Permanent link">&para;</a></h1>
 <h2 id="producttype">productType<a class="headerlink" href="#producttype" title="Permanent link">&para;</a></h2>
-<p>製品の種類を区別するために使用する。 Pro3では"pro3"。Pro2のProOperateには存在しない(undefined)。</p>
+<p>製品の種類を区別するために使用する。</p>
+<table>
+<thead>
+<tr>
+<th>製品名</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PitTouch Pro2</td>
+<td>undefined</td>
+</tr>
+<tr>
+<td>PitTouch Pro3</td>
+<td>"pro3"</td>
+</tr>
+<tr>
+<td>PitTouch Fit</td>
+<td>"pro3"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>例</strong></p>
 <pre><code class="language-js">if (ProOperate().productType === &quot;pro3&quot;) {
-    // Pro3
+    // Pro3, Fit
+} else {
+    // Pro2
+}
+</code></pre>
+<h2 id="productsubtype">productSubType<a class="headerlink" href="#productsubtype" title="Permanent link">&para;</a></h2>
+<p><strong>ファームウェアバージョン6.00以上。</strong></p>
+<p>製品の種類をより細かく区別するために使用する。バージョン6.00未満のファームウェアとの互換性のため、PitTouch Pro3では<code>undefined</code>が返る。</p>
+<table>
+<thead>
+<tr>
+<th>製品名</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PitTouch Pro3</td>
+<td>undefined</td>
+</tr>
+<tr>
+<td>PitTouch Fit</td>
+<td>"fit"</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">注意</p>
+<p>今後<code>productSubType</code>には新しい値が追加される可能性がある。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>PitTouch Pro2や、バージョン6.00未満のファームウェアがインストールされているPitTouch Pro3では、存在しないmemberであるため<code>undefined</code>が返る。<br>
+なお、PitTouch Fitは、バージョン6.00未満のファームウェアをインストールできないようになっている。</p>
+</div>
+<p><strong>例1: 不明なproductSubTypeはPro3にフォールバックする場合</strong></p>
+<pre><code class="language-js">if (ProOperate().productType === &quot;pro3&quot;) {
+    if (ProOperate().productSubType === &quot;fit&quot;) {
+        // Fit
+    } else {
+        // Pro3, 不明なproductSubType
+    }
+} else {
+    // Pro2
+}
+</code></pre>
+<p><strong>例2: 不明なproductSubTypeは明示的に処理する場合</strong></p>
+<pre><code class="language-js">if (ProOperate().productType === &quot;pro3&quot;) {
+    if (ProOperate().productSubType === &quot;fit&quot;) {
+        // Fit
+    } else if (ProOperate().productSubType === undefined) {
+        // Pro3
+    } else {
+        // 不明なproductSubType
+    }
 } else {
     // Pro2
 }
@@ -814,8 +911,16 @@ op.startCommunication(...);
 </tr>
 </tbody>
 </table>
+<div class="admonition warning">
+<p class="admonition-title">注意</p>
+<p>getNetworkStat()やstartNetworkDetailsListen(), getNetworkDetails()とは通知される値が異なる。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>本APIのコールバックとstartNetworkDetailsListen()のコールバックへの通知順は不定。</p>
+</div>
 <h2 id="stopeventlisten">stopEventListen()<a class="headerlink" href="#stopeventlisten" title="Permanent link">&para;</a></h2>
-<p>端末のネットワーク状態の変更イベントの受け取りを終了する。</p>
+<p>startEventListen()で開始したイベントの受け取りを終了する。</p>
 <p>ページ遷移時に自動的に実行されるため、明示的にイベントの受け取りを終了したい場合以外は呼ぶ必要はない。</p>
 <h3 id="return_5">return<a class="headerlink" href="#return_5" title="Permanent link">&para;</a></h3>
 <table>
@@ -836,10 +941,6 @@ op.startCommunication(...);
 </table>
 <h2 id="getnetworkstat">getNetworkStat()<a class="headerlink" href="#getnetworkstat" title="Permanent link">&para;</a></h2>
 <p>端末のネットワーク状態を取得する。</p>
-<div class="admonition warning">
-<p class="admonition-title">注意</p>
-<p>startEventListen()で通知されるeventCodeとは値は異なる。</p>
-</div>
 <h3 id="return_6">return<a class="headerlink" href="#return_6" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -873,6 +974,319 @@ op.startCommunication(...);
 <tr>
 <td>-2</td>
 <td>Number</td>
+<td>システムビジー</td>
+</tr>
+</tbody>
+</table>
+<h2 id="startnetworkdetailslistenparam">startNetworkDetailsListen(param)<a class="headerlink" href="#startnetworkdetailslistenparam" title="Permanent link">&para;</a></h2>
+<p><strong>ファームウェアバージョン6.00以上。</strong></p>
+<p>端末のネットワーク状態の、より詳細な変更イベントの受け取りを開始する。</p>
+<p>PitTouch Pro3の詳細なネットワーク状態の変更イベントを受け取るコールバックを登録する。</p>
+<p>ページ遷移時に自動的にstopNetworkDetailsListen()が呼ばれるため、ページ遷移後にもイベントの受け取りを続けたい場合は再度startNetworkDetailsListen()を呼ぶ必要がある。</p>
+<h3 id="param_4">param<a class="headerlink" href="#param_4" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Attributes</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>param</td>
+<td>Object</td>
+<td>optional</td>
+<td>パラメータ</td>
+</tr>
+<tr>
+<td>param.onChange</td>
+<td>Function({Object}status)</td>
+<td>optional</td>
+<td>状態の変化を通知する</td>
+</tr>
+</tbody>
+</table>
+<h3 id="return_7">return<a class="headerlink" href="#return_7" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Number</td>
+<td>成功</td>
+</tr>
+<tr>
+<td>-1</td>
+<td>Number</td>
+<td>引数エラー</td>
+</tr>
+</tbody>
+</table>
+<p><strong>status</strong></p>
+<p>onChangeに通知されるstatusオブジェクトの内容は以下の通り。</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>status</td>
+<td>Object</td>
+<td>引数に渡されるオブジェクト</td>
+</tr>
+<tr>
+<td>status.connectionType</td>
+<td>Number</td>
+<td>ネットワークの接続種類</td>
+</tr>
+<tr>
+<td>status.wlanSignalLevel</td>
+<td>Number</td>
+<td>無線LANの信号強度レベル</td>
+</tr>
+<tr>
+<td>status.hasIpAddr</td>
+<td>Boolean</td>
+<td>IPアドレスを取得できているかどうか</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>connectionType</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>ネットワーク未接続</td>
+</tr>
+<tr>
+<td>1</td>
+<td>通信モジュールで接続中</td>
+</tr>
+<tr>
+<td>2</td>
+<td>LANで接続中</td>
+</tr>
+<tr>
+<td>3</td>
+<td>無線LANで接続中</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>wlanSignalLevel</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>無線LAN未接続、または信号強度レベルを取得中</td>
+</tr>
+<tr>
+<td>1</td>
+<td>弱い</td>
+</tr>
+<tr>
+<td>2</td>
+<td>中程度</td>
+</tr>
+<tr>
+<td>3</td>
+<td>強い</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>hasIpAddr</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>true</td>
+<td>IPアドレスを取得できている</td>
+</tr>
+<tr>
+<td>false</td>
+<td>IPアドレスを取得できていない</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>onChangeには、同じstatusオブジェクトが連続して通知される可能性がある。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>本APIのコールバックとstartEventListen()のコールバックへの通知順は不定。</p>
+</div>
+<h2 id="stopnetworkdetailslisten">stopNetworkDetailsListen()<a class="headerlink" href="#stopnetworkdetailslisten" title="Permanent link">&para;</a></h2>
+<p><strong>ファームウェアバージョン6.00以上。</strong></p>
+<p>startNetworkDetailsListen()で開始したイベントの受け取りを終了する。</p>
+<p>ページ遷移時に自動的に実行されるため、明示的にイベントの受け取りを終了したい場合以外は呼ぶ必要はない。</p>
+<h3 id="return_8">return<a class="headerlink" href="#return_8" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Number</td>
+<td>成功</td>
+</tr>
+</tbody>
+</table>
+<h2 id="getnetworkdetails">getNetworkDetails()<a class="headerlink" href="#getnetworkdetails" title="Permanent link">&para;</a></h2>
+<p><strong>ファームウェアバージョン6.00以上。</strong></p>
+<p>より詳細な端末のネットワーク状態を取得する。</p>
+<h3 id="return_9">return<a class="headerlink" href="#return_9" title="Permanent link">&para;</a></h3>
+<p>端末のネットワーク状態の詳細を含むstatusオブジェクトが返される。status.errorCodeが0(成功)ではない場合、その他のフィールドの値は無効。</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>status</td>
+<td>Object</td>
+<td>戻り値のオブジェクト</td>
+</tr>
+<tr>
+<td>status.connectionType</td>
+<td>Number</td>
+<td>ネットワークの接続種類</td>
+</tr>
+<tr>
+<td>status.wlanSignalLevel</td>
+<td>Number</td>
+<td>無線LANの信号強度レベル</td>
+</tr>
+<tr>
+<td>status.hasIpAddr</td>
+<td>Boolean</td>
+<td>IPアドレスを取得できているかどうか</td>
+</tr>
+<tr>
+<td>status.errorCode</td>
+<td>Number</td>
+<td>状態の取得に失敗した場合のエラーコード</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>connectionType</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>ネットワーク未接続</td>
+</tr>
+<tr>
+<td>1</td>
+<td>通信モジュールで接続中</td>
+</tr>
+<tr>
+<td>2</td>
+<td>LANで接続中</td>
+</tr>
+<tr>
+<td>3</td>
+<td>無線LANで接続中</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>wlanSignalLevel</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>無線LAN未接続、または信号強度レベルを取得中</td>
+</tr>
+<tr>
+<td>1</td>
+<td>弱い</td>
+</tr>
+<tr>
+<td>2</td>
+<td>中程度</td>
+</tr>
+<tr>
+<td>3</td>
+<td>強い</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>hasIpAddr</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>true</td>
+<td>IPアドレスを取得できている</td>
+</tr>
+<tr>
+<td>false</td>
+<td>IPアドレスを取得できていない</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>errorCode</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>成功</td>
+</tr>
+<tr>
+<td>-2</td>
 <td>システムビジー</td>
 </tr>
 </tbody>
@@ -949,7 +1363,7 @@ op.startCommunication(...);
 </tr>
 </tbody>
 </table>
-<h3 id="param_4">param<a class="headerlink" href="#param_4" title="Permanent link">&para;</a></h3>
+<h3 id="param_5">param<a class="headerlink" href="#param_5" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -986,7 +1400,7 @@ op.startCommunication(...);
 </tr>
 </tbody>
 </table>
-<h3 id="return_7">return<a class="headerlink" href="#return_7" title="Permanent link">&para;</a></h3>
+<h3 id="return_10">return<a class="headerlink" href="#return_10" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1011,7 +1425,7 @@ op.startCommunication(...);
 <h2 id="stopkeypadlisten">stopKeypadListen()<a class="headerlink" href="#stopkeypadlisten" title="Permanent link">&para;</a></h2>
 <p>キーパッドのイベントの受け取りを終了する。</p>
 <p>ページ遷移時に自動的に実行されるため、明示的にイベントの受け取りを終了したい場合以外は呼ぶ必要はない。</p>
-<h3 id="return_8">return<a class="headerlink" href="#return_8" title="Permanent link">&para;</a></h3>
+<h3 id="return_11">return<a class="headerlink" href="#return_11" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1039,7 +1453,7 @@ op.startCommunication(...);
 <li><code>\</code>を表示する場合は、<code>\</code>でエスケープする(<code>\\</code>で<code>\</code>と表示される)。</li>
 <li>指定がない場合は、現在表示している文字列を表示したままにする。</li>
 </ul>
-<h3 id="param_5">param<a class="headerlink" href="#param_5" title="Permanent link">&para;</a></h3>
+<h3 id="param_6">param<a class="headerlink" href="#param_6" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1076,7 +1490,7 @@ op.startCommunication(...);
 </tr>
 </tbody>
 </table>
-<h3 id="return_9">return<a class="headerlink" href="#return_9" title="Permanent link">&para;</a></h3>
+<h3 id="return_12">return<a class="headerlink" href="#return_12" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1110,7 +1524,7 @@ op.startCommunication(...);
 </table>
 <h2 id="getkeypaddisplay">getKeypadDisplay()<a class="headerlink" href="#getkeypaddisplay" title="Permanent link">&para;</a></h2>
 <p>キーパッドのLCDに表示されている文字列を取得する。</p>
-<h3 id="return_10">return<a class="headerlink" href="#return_10" title="Permanent link">&para;</a></h3>
+<h3 id="return_13">return<a class="headerlink" href="#return_13" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1166,7 +1580,7 @@ op.startCommunication(...);
 <pre><code class="language-js">// F2キーだけを点灯する
 ProOperate().setKeypadLed({light: &quot;010000&quot;})
 </code></pre>
-<h3 id="param_6">param<a class="headerlink" href="#param_6" title="Permanent link">&para;</a></h3>
+<h3 id="param_7">param<a class="headerlink" href="#param_7" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1191,7 +1605,7 @@ ProOperate().setKeypadLed({light: &quot;010000&quot;})
 </tr>
 </tbody>
 </table>
-<h3 id="return_11">return<a class="headerlink" href="#return_11" title="Permanent link">&para;</a></h3>
+<h3 id="return_14">return<a class="headerlink" href="#return_14" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1225,7 +1639,7 @@ ProOperate().setKeypadLed({light: &quot;010000&quot;})
 </table>
 <h2 id="getkeypadled">getKeypadLed()<a class="headerlink" href="#getkeypadled" title="Permanent link">&para;</a></h2>
 <p>キーパッドのLEDの現在の点灯/消灯状態を取得する。</p>
-<h3 id="return_12">return<a class="headerlink" href="#return_12" title="Permanent link">&para;</a></h3>
+<h3 id="return_15">return<a class="headerlink" href="#return_15" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1254,7 +1668,7 @@ ProOperate().setKeypadLed({light: &quot;010000&quot;})
 </table>
 <h2 id="getkeypadconnected">getKeypadConnected()<a class="headerlink" href="#getkeypadconnected" title="Permanent link">&para;</a></h2>
 <p>キーパッドの接続状態を取得する。</p>
-<h3 id="return_13">return<a class="headerlink" href="#return_13" title="Permanent link">&para;</a></h3>
+<h3 id="return_16">return<a class="headerlink" href="#return_16" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1367,7 +1781,7 @@ ProOperate().setKeypadLed({light: &quot;010000&quot;})
 <li>ip (String): 接続元のIPアドレス</li>
 <li>query (String): POSTされたBodyデータ。queryにはリクエストのBodyがそのまま渡され、URLデコードなどは行われない。最大1024byte。 例) "a=1&amp;b=hello&amp;ccc=world"</li>
 </ul>
-<h3 id="param_7">param<a class="headerlink" href="#param_7" title="Permanent link">&para;</a></h3>
+<h3 id="param_8">param<a class="headerlink" href="#param_8" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1398,7 +1812,7 @@ ProOperate().setKeypadLed({light: &quot;010000&quot;})
 </tr>
 </tbody>
 </table>
-<h3 id="return_14">return<a class="headerlink" href="#return_14" title="Permanent link">&para;</a></h3>
+<h3 id="return_17">return<a class="headerlink" href="#return_17" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1428,7 +1842,7 @@ ProOperate().setKeypadLed({light: &quot;010000&quot;})
 <h2 id="stophttprequestlisten">stopHttpRequestListen()<a class="headerlink" href="#stophttprequestlisten" title="Permanent link">&para;</a></h2>
 <p>外部のHTTPクライアントからのリクエストの待ち受けを終了する。</p>
 <p>ページ遷移時に自動的に実行される。</p>
-<h3 id="return_15">return<a class="headerlink" href="#return_15" title="Permanent link">&para;</a></h3>
+<h3 id="return_18">return<a class="headerlink" href="#return_18" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1468,7 +1882,7 @@ op.startHttpRequestListen({onEvent:(ev) =&gt; {
     sendHttpResponse({data: encodeURIComponent(&quot;hello world&quot;)});        
 }});
 </code></pre>
-<h3 id="param_8">param<a class="headerlink" href="#param_8" title="Permanent link">&para;</a></h3>
+<h3 id="param_9">param<a class="headerlink" href="#param_9" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1493,7 +1907,7 @@ op.startHttpRequestListen({onEvent:(ev) =&gt; {
 </tr>
 </tbody>
 </table>
-<h3 id="return_16">return<a class="headerlink" href="#return_16" title="Permanent link">&para;</a></h3>
+<h3 id="return_19">return<a class="headerlink" href="#return_19" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1528,7 +1942,7 @@ op.startHttpRequestListen({onEvent:(ev) =&gt; {
 <h1 id="methods_-_2">Methods - 端末情報関連<a class="headerlink" href="#methods_-_2" title="Permanent link">&para;</a></h1>
 <h2 id="getterminalid">getTerminalID()<a class="headerlink" href="#getterminalid" title="Permanent link">&para;</a></h2>
 <p>端末IDを取得する。</p>
-<h3 id="return_17">return<a class="headerlink" href="#return_17" title="Permanent link">&para;</a></h3>
+<h3 id="return_20">return<a class="headerlink" href="#return_20" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1577,7 +1991,7 @@ op.startHttpRequestListen({onEvent:(ev) =&gt; {
 </tr>
 </tbody>
 </table>
-<h3 id="return_18">return<a class="headerlink" href="#return_18" title="Permanent link">&para;</a></h3>
+<h3 id="return_21">return<a class="headerlink" href="#return_21" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1596,7 +2010,7 @@ op.startHttpRequestListen({onEvent:(ev) =&gt; {
 </table>
 <h2 id="getcontentssetversion">getContentsSetVersion()<a class="headerlink" href="#getcontentssetversion" title="Permanent link">&para;</a></h2>
 <p>コンテンツセットのinfo.jsonに記載されたバージョンを取得する。</p>
-<h3 id="return_19">return<a class="headerlink" href="#return_19" title="Permanent link">&para;</a></h3>
+<h3 id="return_22">return<a class="headerlink" href="#return_22" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1620,7 +2034,7 @@ op.startHttpRequestListen({onEvent:(ev) =&gt; {
 <p>このAPIを実行した後、ページ遷移(リロード含む)後からopenDatabase()によって新たなデータベースを作成することができる。</p>
 <h2 id="setdateymdhms">setDate(y,M,d,h,m,s)<a class="headerlink" href="#setdateymdhms" title="Permanent link">&para;</a></h2>
 <p>PitTouch Pro3の日時を設定する。</p>
-<h3 id="param_9">param<a class="headerlink" href="#param_9" title="Permanent link">&para;</a></h3>
+<h3 id="param_10">param<a class="headerlink" href="#param_10" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1669,7 +2083,7 @@ op.startHttpRequestListen({onEvent:(ev) =&gt; {
 </tr>
 </tbody>
 </table>
-<h3 id="return_20">return<a class="headerlink" href="#return_20" title="Permanent link">&para;</a></h3>
+<h3 id="return_23">return<a class="headerlink" href="#return_23" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1700,7 +2114,7 @@ op.startHttpRequestListen({onEvent:(ev) =&gt; {
 <p>再起動を行う。</p>
 <p>実行後、PitTouch Pro3が再起動される。 ファームウェア自動更新やコンテンツセット自動更新を「する」に設定している場合は、再起動の前に自動更新が行われる。 自動更新時、更新完了やエラー表示は行わない。
 また、ファームウェア自動更新やコンテンツセット自動更新を両方「する」に設定している場合、ファームウェア自動更新を先に行う。 この際、ファームウェア自動更新に失敗した場合はコンテンツセット更新は行わない。</p>
-<h3 id="return_21">return<a class="headerlink" href="#return_21" title="Permanent link">&para;</a></h3>
+<h3 id="return_24">return<a class="headerlink" href="#return_24" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1726,7 +2140,7 @@ op.startHttpRequestListen({onEvent:(ev) =&gt; {
 <p>シャットダウンを行い、電源をOFFにする。</p>
 <p>実行後、Pittouch Pro3の電源がOFFになる。 ファームウェア自動更新やコンテンツセット自動更新を「する」に設定している場合は、シャットダウンの前に自動更新が行われる。 自動更新時、更新完了やエラー表示は行わない。
 また、ファームウェア自動更新やコンテンツセット自動更新を両方「する」に設定している場合、ファームウェア自動更新を先に行う。 この際、ファームウェア自動更新に失敗した場合はコンテンツセット更新は行わない。</p>
-<h3 id="return_22">return<a class="headerlink" href="#return_22" title="Permanent link">&para;</a></h3>
+<h3 id="return_25">return<a class="headerlink" href="#return_25" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1783,7 +2197,7 @@ op.startHttpRequestListen({onEvent:(ev) =&gt; {
 </tr>
 </tbody>
 </table>
-<h3 id="param_10">param<a class="headerlink" href="#param_10" title="Permanent link">&para;</a></h3>
+<h3 id="param_11">param<a class="headerlink" href="#param_11" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1808,7 +2222,7 @@ op.startHttpRequestListen({onEvent:(ev) =&gt; {
 </tr>
 </tbody>
 </table>
-<h3 id="return_23">return<a class="headerlink" href="#return_23" title="Permanent link">&para;</a></h3>
+<h3 id="return_26">return<a class="headerlink" href="#return_26" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1832,7 +2246,7 @@ op.startHttpRequestListen({onEvent:(ev) =&gt; {
 </table>
 <h2 id="getdisplaybrightness">getDisplayBrightness()<a class="headerlink" href="#getdisplaybrightness" title="Permanent link">&para;</a></h2>
 <p>液晶タッチパネルの明るさを、0～255の256段階で取得する。 このAPIを利用して取得される値はその時点での液晶タッチパネルの明るさで、本体設定やWeb設定ページから設定された明るさとは異なることがある。</p>
-<h3 id="return_24">return<a class="headerlink" href="#return_24" title="Permanent link">&para;</a></h3>
+<h3 id="return_27">return<a class="headerlink" href="#return_27" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1852,7 +2266,7 @@ op.startHttpRequestListen({onEvent:(ev) =&gt; {
 <h2 id="clearsettingpassword">clearSettingPassword()<a class="headerlink" href="#clearsettingpassword" title="Permanent link">&para;</a></h2>
 <p>設定パスワードをクリアする。</p>
 <p>クリア後のパスワードは、oem_default.txtがあればその値になる。 oem_default.txtがない、あるいはoem_default.txtにパスワード設定がない場合は、工場出荷時設定の値になる。</p>
-<h3 id="return_25">return<a class="headerlink" href="#return_25" title="Permanent link">&para;</a></h3>
+<h3 id="return_28">return<a class="headerlink" href="#return_28" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>

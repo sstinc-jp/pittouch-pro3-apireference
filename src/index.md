@@ -1,12 +1,15 @@
 
-# PitTouch Pro3について
+# PitTouch Pro3およびPitTouch Fitについて
 
-[PitTouch Pro3](https://www.sstinc.co.jp/products/pittouch-pro3/) は、
+[PitTouch Pro3](https://www.sstinc.co.jp/products/pittouch-pro3/)およびPitTouch Fitは、
 4.3インチLCDタッチパネルを搭載した、ネットワーク対応NFCカードリーダーです。
 WebKitを内蔵しており、HTML/JavaScriptやWebSQLを使用したアプリ(コンテンツセット)を作成することができます。
 
 NFCの制御、音声再生、USBメモリへのアクセスなどは、独自のAPIである Pro Javascript Framework(PJF) を使用して行います。
 
+!!! note
+    PitTouch Pro3とPitTouch Fitは同一のファームウェアで動作しており、互換性があります。両製品には同一のコンテンツセットをインストールすることが可能です。また、本ドキュメント上で、特にPitTouch Fitへの言及がない場所では、PitTouch Pro3に関する記述がPitTouch Fitにも適用されるものとします。
+    
 # 本ドキュメントについて
 
 本ドキュメントは、Pro Javascript Framework(PJF) のリファレンスマニュアルです。

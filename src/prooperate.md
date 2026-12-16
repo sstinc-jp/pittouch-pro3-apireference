@@ -35,11 +35,67 @@ op.startCommunication(...);
 
 ## productType
 
-製品の種類を区別するために使用する。 Pro3では"pro3"。Pro2のProOperateには存在しない(undefined)。
+製品の種類を区別するために使用する。
+
+| 製品名         | Value     |
+|---------------|-----------|
+| PitTouch Pro2 | undefined |
+| PitTouch Pro3 | "pro3"    |
+| PitTouch Fit  | "pro3"    |
+
+**例**
 
 ```js
 if (ProOperate().productType === "pro3") {
-    // Pro3
+    // Pro3, Fit
+} else {
+    // Pro2
+}
+```
+
+## productSubType
+
+**ファームウェアバージョン6.00以上。**
+
+製品の種類をより細かく区別するために使用する。バージョン6.00未満のファームウェアとの互換性のため、PitTouch Pro3では`undefined`が返る。
+
+| 製品名         | Value     |
+|---------------|-----------|
+| PitTouch Pro3 | undefined |
+| PitTouch Fit  | "fit"     |
+
+!!! warning "注意"
+    今後`productSubType`には新しい値が追加される可能性がある。
+
+!!! note
+    PitTouch Pro2や、バージョン6.00未満のファームウェアがインストールされているPitTouch Pro3では、存在しないmemberであるため`undefined`が返る。<br>
+    なお、PitTouch Fitは、バージョン6.00未満のファームウェアをインストールできないようになっている。
+
+**例1: 不明なproductSubTypeはPro3にフォールバックする場合**
+
+```js
+if (ProOperate().productType === "pro3") {
+    if (ProOperate().productSubType === "fit") {
+        // Fit
+    } else {
+        // Pro3, 不明なproductSubType
+    }
+} else {
+    // Pro2
+}
+```
+
+**例2: 不明なproductSubTypeは明示的に処理する場合**
+
+```js
+if (ProOperate().productType === "pro3") {
+    if (ProOperate().productSubType === "fit") {
+        // Fit
+    } else if (ProOperate().productSubType === undefined) {
+        // Pro3
+    } else {
+        // 不明なproductSubType
+    }
 } else {
     // Pro2
 }
@@ -250,9 +306,15 @@ onEventに通知されるeventCodeは以下の通り。
 | 2         | ネットワークがLAN接続に切り替わった     |
 | 6         | ネットワークが無線LAN接続に切り替わった   |
 
+!!! warning "注意"
+    getNetworkStat()やstartNetworkDetailsListen(), getNetworkDetails()とは通知される値が異なる。
+
+!!! note
+    本APIのコールバックとstartNetworkDetailsListen()のコールバックへの通知順は不定。
+
 ## stopEventListen()
 
-端末のネットワーク状態の変更イベントの受け取りを終了する。
+startEventListen()で開始したイベントの受け取りを終了する。
 
 ページ遷移時に自動的に実行されるため、明示的にイベントの受け取りを終了したい場合以外は呼ぶ必要はない。
 
@@ -266,9 +328,6 @@ onEventに通知されるeventCodeは以下の通り。
 
 端末のネットワーク状態を取得する。
 
-!!! warning "注意"
-    startEventListen()で通知されるeventCodeとは値は異なる。
-
 ### return
 
 | Value | Type   | Description |
@@ -278,6 +337,122 @@ onEventに通知されるeventCodeは以下の通り。
 | 2     | Number | LANで接続中     |
 | 3     | Number | 無線LANで接続中   |
 | -2    | Number | システムビジー     |
+
+## startNetworkDetailsListen(param)
+
+**ファームウェアバージョン6.00以上。**
+
+端末のネットワーク状態の、より詳細な変更イベントの受け取りを開始する。
+
+PitTouch Pro3の詳細なネットワーク状態の変更イベントを受け取るコールバックを登録する。
+
+ページ遷移時に自動的にstopNetworkDetailsListen()が呼ばれるため、ページ遷移後にもイベントの受け取りを続けたい場合は再度startNetworkDetailsListen()を呼ぶ必要がある。
+
+### param
+
+| Name           | Type                     | Attributes | Description |
+|----------------|--------------------------|------------|-------------|
+| param          | Object                   | optional   | パラメータ       |
+| param.onChange | Function({Object}status) | optional   | 状態の変化を通知する  |
+
+### return
+
+| Value | Type   | Description |
+|-------|--------|-------------|
+| 0     | Number | 成功          |
+| -1    | Number | 引数エラー       |
+
+**status**
+
+onChangeに通知されるstatusオブジェクトの内容は以下の通り。
+
+| Name                   | Type    | Description |
+|------------------------|---------|-------------|
+| status                 | Object  | 引数に渡されるオブジェクト |
+| status.connectionType  | Number  | ネットワークの接続種類 |
+| status.wlanSignalLevel | Number  | 無線LANの信号強度レベル |
+| status.hasIpAddr       | Boolean | IPアドレスを取得できているかどうか |
+
+| connectionType  | Description |
+|-----------------|-------------|
+| 0               | ネットワーク未接続 |
+| 1               | 通信モジュールで接続中 |
+| 2               | LANで接続中     |
+| 3               | 無線LANで接続中   |
+
+| wlanSignalLevel | Description |
+|-----------------|-------------|
+| 0               | 無線LAN未接続、または信号強度レベルを取得中 |
+| 1               | 弱い     |
+| 2               | 中程度   |
+| 3               | 強い     |
+
+| hasIpAddr       | Description |
+|-----------------|-------------|
+| true            | IPアドレスを取得できている |
+| false           | IPアドレスを取得できていない |
+
+!!! note
+    onChangeには、同じstatusオブジェクトが連続して通知される可能性がある。
+
+!!! note
+    本APIのコールバックとstartEventListen()のコールバックへの通知順は不定。
+
+## stopNetworkDetailsListen()
+
+**ファームウェアバージョン6.00以上。**
+
+startNetworkDetailsListen()で開始したイベントの受け取りを終了する。
+
+ページ遷移時に自動的に実行されるため、明示的にイベントの受け取りを終了したい場合以外は呼ぶ必要はない。
+
+### return
+
+| Value | Type   | Description |
+|-------|--------|-------------|
+| 0     | Number | 成功         |
+
+## getNetworkDetails()
+
+**ファームウェアバージョン6.00以上。**
+
+より詳細な端末のネットワーク状態を取得する。
+
+### return
+
+端末のネットワーク状態の詳細を含むstatusオブジェクトが返される。status.errorCodeが0(成功)ではない場合、その他のフィールドの値は無効。
+
+| Name                   | Type    | Description |
+|------------------------|---------|-------------|
+| status                 | Object  | 戻り値のオブジェクト |
+| status.connectionType  | Number  | ネットワークの接続種類 |
+| status.wlanSignalLevel | Number  | 無線LANの信号強度レベル |
+| status.hasIpAddr       | Boolean | IPアドレスを取得できているかどうか |
+| status.errorCode       | Number  | 状態の取得に失敗した場合のエラーコード |
+
+| connectionType  | Description |
+|-----------------|-------------|
+| 0               | ネットワーク未接続 |
+| 1               | 通信モジュールで接続中 |
+| 2               | LANで接続中     |
+| 3               | 無線LANで接続中   |
+
+| wlanSignalLevel | Description |
+|-----------------|-------------|
+| 0               | 無線LAN未接続、または信号強度レベルを取得中 |
+| 1               | 弱い     |
+| 2               | 中程度   |
+| 3               | 強い     |
+
+| hasIpAddr       | Description |
+|-----------------|-------------|
+| true            | IPアドレスを取得できている |
+| false           | IPアドレスを取得できていない |
+
+| errorCode       | Description |
+|-----------------|-------------|
+| 0               | 成功         |
+| -2              | システムビジー |
 
 # Methods - キーパッド関連
 
